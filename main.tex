@@ -1,0 +1,503 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title[Binary projected power and the maximum-likelihood signs]{Binary projected power iteration finds the maximum-likelihood signs in Gaussian $\mathbb{Z}_2$ synchronization}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\begin{abstract}
+In Gaussian $\Z_2$ synchronization one observes $A_{ij}=z_iz_j+\sigma W_{ij}$ for $i<j$, with $z\in\{\pm1\}^n$ and independent standard Gaussian $W_{ij}$, and the maximum-likelihood estimate maximizes $x^{\mathsf T}Ax$ over sign vectors. Write $\sigma^2=(n-1)/(2a_n\log n)$ with $a_n\to a$. For every $a>1/2$, with probability tending to one, the sign iteration $x_{t+1}=\sgn(Ax_t)$ reaches the unique pair of maximum-likelihood sign vectors within $\log n/\log\log n$ steps, simultaneously from every start whose overlap with $z$ is at least $\eta n$ (for $\eta\le1/2$ the rounded leading eigenvector is among them) and for every diagonal perturbation of size $O(\sqrt n)$. For $1/2<a<1$ the maximum-likelihood vector differs from $\pm z$ in $(1+o(1))\,n\Phi(-\sqrt{n-1}/\sigma)$ coordinates, and the number of such coordinates is asymptotically Poisson at the exact-recovery boundary. For $a>2/3$ the single update $\sgn(Az)$ is already the maximum-likelihood vector; in the window $(n-1)/\sigma^2=\frac43\log n-\frac13\log\log n+c$ this holds with limiting probability $\exp(-6^{1/4}\pi^{-5/4}e^{-3c/4})$, and the number of coordinates changed by the second update is asymptotically Poisson. Convergence of the generalized power method to the maximum-likelihood estimate for $\sigma\le c_0\sqrt{n/\log n}$ with a small unspecified constant $c_0$ follows from theorems of Zhong and Boumal and of Ling. The explicit range $a>1/2$ is new; it contains noise levels at which the maximum-likelihood estimate is not the planted signal. Also new are the uniformity of convergence to the exact maximizer over starts and diagonals, the error law and the one-update threshold.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $z\in\{-1,1\}^n$. For $i<j$ observe independent $A_{ij}\sim N(z_iz_j,\sigma^2)$, and put $A_{ji}=A_{ij}$ and $A_{ii}=0$. Thus $A=zz^{\mathsf T}-I+\sigma W$ with $W$ symmetric, hollow, and with independent standard Gaussian entries above the diagonal. The log-likelihood of a sign vector $x$ is a constant plus $x^{\mathsf T}Ax/(2\sigma^2)$, so the maximum-likelihood estimates are the maximizers of $x^{\mathsf T}Ax$ over $\{-1,1\}^n$; they come in pairs $\pm x$. For a diagonal matrix $D$ let
+\[
+ T_D(x)_i=\sgn\big(((A+D)x)_i\big),\qquad T=T_0,
+\]
+where $\sgn(0)$ may be chosen by an arbitrary rule (possibly depending on $i$, $x$ and $A$). Since $x^{\mathsf T}Dx=\operatorname{tr}D$ on $\{-1,1\}^n$, the objective $x^{\mathsf T}(A+D)x$ has the same maximizers for every $D$. We write $d(x,y)$ for the Hamming distance, $\Phi$ and $\varphi$ for the standard normal distribution function and density, and
+\[
+ m=n-1,\qquad u=\frac{\sqrt{m}}{\sigma},\qquad p=\Phi(-u),\qquad a_n=\frac{u^2}{2\log n}=\frac{n-1}{2\sigma^2\log n}.
+\]
+``With high probability'' means with probability tending to one as $n\to\infty$.
+
+The iteration $x\mapsto T(x)$ is the binary case of the projected (or generalized) power method. Bandeira's lecture notes~\cite[Section~10.2, pp.~132--133, Algorithm~10.1 and Open Problem~10.1]{BanNotes} ask, for the complex model $Y=zz^*+\sigma W$ with $|z_i|=1$ and the iteration $x_i\mapsto (Yx)_i/|(Yx)_i|$, for which $\sigma$ the method converges to the maximum-likelihood solution, or at least to a solution that correlates well with $z$. The binary model treated here is the real analogue of that problem; it is not a special case of it, since the binary maximum-likelihood problem optimizes over $\{-1,1\}^n$ and not over unit-modulus vectors.
+
+\begin{theorem}\label{thm:main}
+Suppose $a_n\to a\in(1/2,\infty)$ and fix $K>0$ and $\eta\in(0,1]$. With high probability the following holds. The function $x\mapsto x^{\mathsf T}Ax$ has a unique pair $\pm x^\star$ of maximizers on $\{-1,1\}^n$, and simultaneously for every diagonal $D$ with $\max_i|D_{ii}|\le K\sqrt n$, every tie rule, and every $x_0\in\{-1,1\}^n$ with $|z^{\mathsf T}x_0|\ge\eta n$, the iterates $x_{t+1}=T_D(x_t)$ satisfy
+\[
+ x_t=\sgn(z^{\mathsf T}x_0)\,x^\star\qquad\text{for all } t\ge\log n/\log\log n .
+\]
+Moreover, for every such $D$ and every unit leading eigenvector $v$ of $A+D$, any rounding $\sgn(v)$ satisfies $|z^{\mathsf T}\sgn(v)|\ge n/2$.
+\end{theorem}
+
+The diagonal may depend on $A$. The unit diagonal satisfies $\max_i|D_{ii}|\le K\sqrt n$ for every $K>0$, and the Gaussian Wigner diagonal ($D_{ii}=\sigma\sqrt2\,g_i$ with independent standard $g_i$) does so with high probability for every $K>\sqrt{2/a}$, since $\max_i|D_{ii}|=(1+o(1))\sqrt{2n/a}$.
+
+Orient $x^\star$ so that $z^{\mathsf T}x^\star>0$ and let $H=d(x^\star,z)$ be its number of planted errors.
+
+\begin{theorem}\label{thm:errors}
+Under the hypotheses of Theorem~\ref{thm:main}:
+\begin{enumerate}
+\item if $np\to\infty$ then $H/(np)\to1$ in probability;
+\item if $np\to\lambda\in(0,\infty)$ then $H$ converges in law to the Poisson distribution with mean $\lambda$, and $\Pb(x^\star=z)\to e^{-\lambda}$;
+\item if $np\to0$ then $\Pb(x^\star=z)\to1$.
+\end{enumerate}
+If $u^2=2\log n-\log\log n+c+o(1)$ with $c\in\mathbb R$, then $np\to e^{-c/2}/(2\sqrt\pi)$.
+\end{theorem}
+
+Since $np=n^{1-a_n+o(1)}$, for $1/2<a<1$ the maximum-likelihood vector differs from $\pm z$ with high probability, and Theorem~\ref{thm:main} says that the iteration nevertheless finds it.
+
+\begin{theorem}\label{thm:oneupdate}
+If $a_n\to a\in(2/3,\infty)$, then $x^\star=\sgn(Az)$ with high probability.
+\end{theorem}
+
+The vector $\sgn(Az)$ involves the unknown $z$; the statement describes the maximizer, not an estimator. The threshold $2/3$ is sharp for this description, and the next theorem gives the law across it. Put $y_0=z$, $y_1=\sgn(Ay_0)$, $y_2=\sgn(Ay_1)$, let $\Delta=d(y_1,y_2)$, and let $\Delta_+$ (resp.\ $\Delta_-$) be the number of $i$ with $z_iy_{1,i}=1$ and $z_iy_{2,i}=-1$ (resp.\ $z_iy_{1,i}=-1$ and $z_iy_{2,i}=1$). Define
+\[
+ \lambda_n=2\sqrt{2/\pi}\;n\,\varphi(u)\sqrt{np/m}.
+\]
+
+\begin{theorem}\label{thm:second}
+Suppose $a_n\to a\in(0,1)$.
+\begin{enumerate}
+\item If $\lambda_n\to\infty$ then $\Delta/\lambda_n\to1$ in probability.
+\item If $\lambda_n\to\lambda\in[0,\infty)$ then $(\Delta_+,\Delta_-)$ converges in law to a pair of independent Poisson variables with mean $\lambda/2$ each.
+\item If moreover $a>1/2$, then in case \textup{(1)} $d(y_1,x^\star)/\lambda_n\to1$ in probability, and in case \textup{(2)} $\Pb\big(d(y_1,x^\star)=\Delta\text{ and }y_2=x^\star\big)\to1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:window}
+If $0<a<2/3$, then $\Pb(y_1\text{ maximizes }x^{\mathsf T}Ax)\to0$. If $a>2/3$, this probability tends to $1$. If
+$u^2=\frac43\log n-\frac13\log\log n+c+o(1)$, it tends to $\exp(-\lambda)$ with $\lambda=6^{1/4}\pi^{-5/4}e^{-3c/4}$.
+\end{corollary}
+
+\subsection*{Prior work}
+Zhong and Boumal~\cite{ZB18} prove for complex phase synchronization that the generalized power method started at the leading eigenvector converges linearly to the unique maximum-likelihood estimate, and that the semidefinite relaxation is tight, when $\sigma\le c_0\sqrt{n/\log n}$ for an absolute constant $c_0>0$~\cite[Theorems~5, 6 and~7]{ZB18}. Their noise model~\cite[Section~2]{ZB18} allows Hermitian sub-Gaussian noise with independent real and imaginary parts, so it contains real symmetric Gaussian noise. For real data and a real leading eigenvector the iterates $x_t$, $t\ge1$, of their Algorithm~1 are sign vectors, and the unique optimum over unit-modulus vectors is then the binary maximum-likelihood vector. Ling~\cite[Theorem~3.2]{Lin22} proves the same conclusion for $O(d)$ synchronization when $\sigma<c_0\sqrt n/(\sqrt d(\sqrt d+\sqrt{\log n}))$ with a small constant $c_0$, and $d=1$ is the binary model (with a Gaussian diagonal); \cite[Theorem~3.1]{Lin22} gives tightness of the semidefinite relaxation in the same range. In both works the constant is not explicit. The idea of following $n$ auxiliary leave-one-out sequences, used in Section~\ref{sec:loo}, is due to Zhong and Boumal~\cite{ZB18}; see also Abbe, Fan, Wang and Zhong~\cite{AFWZ20}. For the binary model, exact recovery of $\pm z$ is possible exactly when $a>1$ (impossibility for $a<1$ is classical; see the discussion following \cite[Corollary~1]{MABB25}, and for $1/2<a<1$ it also follows from Theorem~\ref{thm:errors}(1), since the maximum-likelihood estimate maximizes the probability of exact recovery when $z$ is uniform): the semidefinite relaxation recovers $z$ for $\sigma<\sqrt{n/((2+\epsilon)\log n)}$~\cite[Proposition~2.3]{Ban18}, the rounded leading eigenvector does so in the same range~\cite[Theorem~3.1]{AFWZ20}, and McRae, Abdalla, Bandeira and Boumal show that rank-$r$ Burer--Monteiro landscapes are benign in this range once $r$ is large enough depending on $\epsilon$~\cite[Corollary~1]{MABB25}. For $a>1$ these results already give ``rounded eigenvector $=$ maximum-likelihood vector $=\pm z$''. On the logarithmic scale the misclassification rate is known: the minimax expected fraction of misclassified coordinates is at least $\exp(-(1+o(1))n/(2\sigma^2))$~\cite[Theorem~2]{FC20}, the semidefinite relaxation attains this rate~\cite[Theorem~3]{FC20}, and so does the sign iteration $x\mapsto\sgn(Ax)$ studied here, from a suitable initialization~\cite[Section~8.1, Theorem~8.2 and Corollary~8.1]{GZ22}; Gao and Zhang~\cite[Section~4]{GZ22b} note that the maximum-likelihood estimate attains the same rate. Chen and Cand\`es~\cite[Theorem~1]{CC18} prove that a projected power method recovers the truth, hence the maximum-likelihood estimate, for joint alignment over $\Z_m$. For complex phase synchronization, A.~Y.~Zhang~\cite[Theorem~1.1]{Zha25} shows that the semidefinite relaxation and Burer--Monteiro factorizations coincide with the maximum-likelihood estimate when $n/\sigma^2\ge\max\{C,9\log n\}$ and are exponentially close to it for larger $\sigma$.
+
+\subsection*{What is new}
+The qualitative statement that binary projected power from the spectral start reaches the maximum-likelihood signs for $\sigma\le c_0\sqrt{n/\log n}$ with some small $c_0$ is contained in~\cite{ZB18,Lin22}, and for $a>1$ the equality of the rounded eigenvector, the maximum-likelihood vector and $\pm z$ is contained in~\cite{AFWZ20,Ban18}. New here are: the explicit range $\sigma^2\le(1-\epsilon)(n-1)/\log n$, that is $a>1/2$, which includes the range $1/2<a<1$ in which the maximum-likelihood vector differs from $\pm z$; uniformity of convergence to the exact maximizer over all $\eta$-correlated starts (uniform one-step contraction toward the truth in a basin appears in~\cite[Remark~4]{CC18} for joint alignment) and over all diagonals of size $O(\sqrt n)$ (Theorem~\ref{thm:main}); the first-order law $H\sim np$ (the high-probability upper bound $H/n\le\exp(-(1-o(1))n/(2\sigma^2))$ on the logarithmic scale follows from~\cite[Section~4]{GZ22b}) and the Poisson law of the planted errors of the maximum-likelihood vector (Theorem~\ref{thm:errors}); and the one-update threshold $a=2/3$, with the Poisson law of the second-update changes and the window constant $6^{1/4}\pi^{-5/4}$ (Theorems~\ref{thm:oneupdate} and~\ref{thm:second}, Corollary~\ref{cor:window}). Whether $a=1/2$ is the true boundary is not addressed; see the Open problems.
+
+The proof of Theorem~\ref{thm:main} has three parts. A spectral estimate (Section~\ref{sec:coarse}) brings every $\eta$-correlated start within $3n^{b_0}$ of $\one$ (in planted coordinates), where $b_0<1/2$. Leave-one-out sequences (Section~\ref{sec:loo}) show that along the orbit started at the truth only $O(dn^{-\gamma})$ fields lie within $O(d\sqrt n)$ of zero, so a Hamming ball of radius $n^b$ around that orbit is contracted by the factor $n^{-\gamma}$; since distances are integers, the contraction reaches an exact fixed point after $O(1)$ steps. The exponent $1/2$ enters only here: the expected number of fields of size $O(\sqrt n)$ is $n^{1/2-a+o(1)}$. Section~\ref{sec:proofmain} identifies the fixed point with the maximizer.
+
+\section{Reduction and two coarse events}\label{sec:prelim}
+
+Let $Z=\operatorname{diag}(z)$. The matrix $ZWZ$ has the law of $W$, and $Z(A+D)Z=(ZAZ)+D$. Moreover $T_D(x)=Z\,\widetilde T_D(Zx)$, where $\widetilde T_D$ is the update for $ZAZ$ with a transformed tie rule, and $x^{\mathsf T}Ax=(Zx)^{\mathsf T}(ZAZ)(Zx)$. All statements are invariant under this change of variables, so from now on $z=\one$ and
+\[
+ A=J-I+\sigma W,\qquad J=\one\one^{\mathsf T}.
+\]
+Write $r(x)=d(x,\one)$, $h=A\one$ and $M=\max_{i\ne j}|A_{ij}|$. Fix $a\in(1/2,\infty)$, $K$ and $\eta$, and choose constants
+\[
+ \tfrac12<a_0<\min(a,1),\qquad 1-a_0<b_0<b<\tfrac12,\qquad a(1-\epsilon)^2>a_0,\qquad 0<\gamma<a_0-\tfrac12,
+\]
+with $\epsilon\in(0,1)$, together with $L_0=\lfloor b/\gamma\rfloor+2$, $C_0=K+1+\sqrt{6/a}$ and $M_0=C_0\sqrt n$. ``For large $n$'' means for $n\ge n_0$, where $n_0$ depends on these constants and on the sequence $(a_n)$; in particular $a_n\ge a/2$ and $\sigma^2\le n/(a\log n)$.
+
+\begin{lemma}\label{lem:E1}
+Let $E_1$ be the event that $\|W\|\le7\sqrt n$ and $\max_{i<j}|W_{ij}|\le\sqrt{6\log n}$. Then $\Pb(E_1)\to1$, and on $E_1$, for large $n$, $M\le M_0$ and $\sigma\|W\|\le 7n/\sqrt{a\log n}$.
+\end{lemma}
+
+\begin{proof}
+For a unit vector $v$, $v^{\mathsf T}Wv=2\sum_{i<j}v_iv_jW_{ij}$ is centred Gaussian with variance $4\sum_{i<j}v_i^2v_j^2\le2$, so $\Pb(|v^{\mathsf T}Wv|>t)\le2e^{-t^2/4}$. Let $\mathcal N$ be a $\frac14$-net of the unit sphere with $|\mathcal N|\le9^n$. If $x$ is a unit vector with $|x^{\mathsf T}Wx|=\|W\|$ and $v\in\mathcal N$ has $\|x-v\|\le\frac14$, then $|x^{\mathsf T}Wx-v^{\mathsf T}Wv|\le2\cdot\frac14\|W\|$, so $\|W\|\le2\max_{v\in\mathcal N}|v^{\mathsf T}Wv|$. With $t^2=4n\log10$ the union bound gives $\Pb(\|W\|>2t)\le2\cdot9^n10^{-n}\to0$, and $2t<7\sqrt n$. For the entries, $\Pb(|W_{ij}|>\sqrt{6\log n})\le n^{-3}$, and there are fewer than $n^2$ of them. On $E_1$, $M\le1+\sigma\sqrt{6\log n}\le1+\sqrt{6n/a}\le M_0$, and $\sigma\|W\|\le7\sqrt n\cdot\sqrt{n/(a\log n)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:E2}
+Let $B=\{i:h_i\le\epsilon n\}$ and $E_2=\{|B|\le n^{b_0}\}$. Then $\Pb(E_2)\to1$.
+\end{lemma}
+
+\begin{proof}
+$h_i=m+\sigma s_i$ with $s_i=\sum_{j\ne i}W_{ij}\sim N(0,m)$, so $\Pb(h_i\le\epsilon n)=\Phi(-u(m-\epsilon n)/m)$. Since $u^2(1-\epsilon n/m)^2=2a_n(1-\epsilon)^2\log n\,(1+O(1/n))$ and $a(1-\epsilon)^2>a_0$, this is at most $e^{-a_0\log n}=n^{-a_0}$ for large $n$. Hence $\E|B|\le n^{1-a_0}$ and $\Pb(|B|>n^{b_0})\le n^{1-a_0-b_0}\to0$.
+\end{proof}
+
+\section{A coarse basin}\label{sec:coarse}
+
+\begin{lemma}\label{lem:coarse}
+On $E_1\cap E_2$, for large $n$, every diagonal $D$ with $\|D\|_\infty\le M_0$, every tie rule and every $x\in\{-1,1\}^n$ satisfy:
+\begin{enumerate}
+\item if $\one^{\mathsf T}x\ge\eta n$ then $r(T_Dx)\le C_2n/\log n$, where $C_2=196/(a\eta^2)$;
+\item if $r(x)\le\epsilon n/8$ then $r(T_Dx)\le n^{b_0}+q_n\,r(x)$, where $q_n=16\sigma^2\|W\|^2/(\epsilon n)^2\le C_3/\log n$ and $C_3=784/(a\epsilon^2)$.
+\end{enumerate}
+The same holds with $\one$ replaced by $-\one$, $r(x)$ by $d(x,-\one)$, and $\one^{\mathsf T}x\ge\eta n$ by $\one^{\mathsf T}x\le-\eta n$.
+\end{lemma}
+
+\begin{proof}
+In each case an output coordinate different from $+1$ means that the corresponding field is $\le0$; a zero field is counted as an error, so the tie rule plays no role.
+(1) $(A+D)x=(\one^{\mathsf T}x)\one+\sigma Wx+(D-I)x$. If $(T_Dx)_i\ne1$ then $\sigma|(Wx)_i|\ge\eta n-M_0-1\ge\eta n/2$. Summing squares, $r(T_Dx)(\eta n/2)^2\le\sigma^2\|Wx\|^2\le\sigma^2\|W\|^2n$, and Lemma~\ref{lem:E1} gives the bound.
+(2) Write $x=\one-2\cdot\one_S$ with $|S|=k\le\epsilon n/8$. Then
+\[
+ (A+D)x=h-2k\one+2\cdot\one_S-2\sigma W\one_S+Dx .
+\]
+For $i\notin B$ we have $h_i>\epsilon n$, so $(T_Dx)_i\ne1$ forces $2\sigma|(W\one_S)_i|\ge\epsilon n-\epsilon n/4-M_0\ge\epsilon n/2$. The number of such $i$ is at most $4\sigma^2\|W\one_S\|^2/(\epsilon n/2)^2\le q_nk$. Adding $|B|\le n^{b_0}$ gives the claim. The last sentence follows by applying the argument to $-x$, using $(A+D)(-x)=-(A+D)x$.
+\end{proof}
+
+\begin{corollary}\label{cor:coarse}
+On $E_1\cap E_2$, for large $n$:
+\begin{enumerate}
+\item the orbit $y_0=\one$, $y_{t+1}=T(y_t)$ (with $\sgn(0)=1$) satisfies $r(y_t)\le2n^{b_0}$ for all $t\ge0$;
+\item for all $D$ and tie rules as in Lemma~\ref{lem:coarse} and every $x_0$ with $\one^{\mathsf T}x_0\ge\eta n$, the iterates $x_{t+1}=T_D(x_t)$ satisfy $r(x_t)\le3n^{b_0}$ for all $t\ge1+\nu_n$, where $\nu_n=\lceil(1-b_0)\log n/(\log\log n-\log C_3)\rceil$.
+\end{enumerate}
+The analogue of \textup{(2)} holds with $\one$ replaced by $-\one$ when $\one^{\mathsf T}x_0\le-\eta n$.
+\end{corollary}
+
+\begin{proof}
+For large $n$ we have $C_2n/\log n\le\epsilon n/8$, $q_n\le\frac12$ and $n^{b_0}+q_n\epsilon n/8\le\epsilon n/8$, so the set $\{r\le\epsilon n/8\}$ is invariant under every $T_D$ by Lemma~\ref{lem:coarse}(2). Iterating that bound from $r(y_0)=0$ gives $r(y_t)\le n^{b_0}/(1-q_n)\le2n^{b_0}$. For (2), Lemma~\ref{lem:coarse}(1) gives $r(x_1)\le C_2n/\log n\le\epsilon n/8$, and then
+\[
+ r(x_{1+s})\le\frac{n^{b_0}}{1-q_n}+q_n^s\,\frac{C_2n}{\log n}\le2n^{b_0}+\Big(\frac{C_3}{\log n}\Big)^sn ,
+\]
+whose last term is at most $n^{b_0}$ once $s(\log\log n-\log C_3)\ge(1-b_0)\log n$.
+\end{proof}
+
+\section{Leave-one-out sequences along the planted orbit}\label{sec:loo}
+
+For each $i$ let $A^{(-i)}$ be the principal submatrix of $A$ on $[n]\setminus\{i\}$, and let $y^{(-i)}_t\in\{-1,1\}^{[n]\setminus\{i\}}$ be its hollow orbit: $y^{(-i)}_0=\one$ and $y^{(-i)}_{t+1}=\sgn(A^{(-i)}y^{(-i)}_t)$, with $\sgn(0)=1$. Put
+\[
+ G_{it}=\sum_{j\ne i}A_{ij}\,y^{(-i)}_{t,j}.
+\]
+The vector $(A_{ij})_{j\ne i}$ is independent of $A^{(-i)}$, which determines $y^{(-i)}_t$. Let $y_t$ be the orbit of Corollary~\ref{cor:coarse}(1).
+
+\begin{lemma}\label{lem:counts}
+For $0\le t\le L_0$ and integers $d\ge1$ let
+\[
+ N_t(d)=\#\big\{i:\ d(y^{(-i)}_t,\one)\le2n^{b_0}\ \text{and}\ |G_{it}|\le3M_0d\big\},
+\]
+and let $E_3$ be the event that $N_t(d)\le dn^{-\gamma}$ for all $0\le t\le L_0$ and all $1\le d\le n^b$. Then $\Pb(E_3)\to1$.
+\end{lemma}
+
+\begin{proof}
+Condition on $A^{(-i)}$ and suppose $d(y^{(-i)}_t,\one)\le2n^{b_0}$. Then $G_{it}$ is Gaussian with mean $\mu=\sum_jy^{(-i)}_{t,j}\ge m-4n^{b_0}$ and standard deviation $\sigma\sqrt m=m/u$. Let $0\le v\le6M_0n^b$. Then $\mu-v\ge m(1-\theta_n)$ with $\theta_n=(4n^{b_0}+6C_0n^{1/2+b})/m=O(n^{b-1/2})$. Hence
+\[
+ \Pb\big(|G_{it}|\le v\,\big|\,A^{(-i)}\big)\le\frac{2v}{\sqrt{2\pi}\,\sigma\sqrt m}\exp\Big(-\frac{(\mu-v)^2}{2\sigma^2m}\Big)\le\frac{2vu}{m}\,e^{-u^2(1-\theta_n)^2/2}\le\frac{2vu}{m}\,n^{-a_n}e^{u^2\theta_n}.
+\]
+Since $u^2\theta_n=O(n^{b-1/2}\log n)\to0$ (this uses $b<1/2$), $u=O(\sqrt{\log n})$ and $a_n\to a>a_0$, the right side is at most $2vn^{-1-a_0}$ for large $n$. With $v=3M_0d$ this gives $\E N_t(d)\le6C_0d\,n^{1/2-a_0}$, and by Markov's inequality $\Pb(N_t(d)>dn^{-\gamma}/2)\le12C_0n^{1/2-a_0+\gamma}$. Let $2^J$ be the least power of two with $2^J\ge n^b$. A union bound over $0\le t\le L_0$ and $d\in\{1,2,4,\dots,2^J\}$ involves $(L_0+1)(J+1)=O(\log n)$ events, so with high probability $N_t(d')\le d'n^{-\gamma}/2$ for all these $t$ and $d'$; note $3M_0d'\le6M_0n^b$. For an integer $1\le d\le n^b$ let $d'$ be the least power of two $\ge d$; then $d'<2d$, $d'\le 2^J$, and $N_t(d)\le N_t(d')\le d'n^{-\gamma}/2<dn^{-\gamma}$.
+\end{proof}
+
+The event $E_3$ is defined through the deleted orbits alone; the next lemma shows that on $E_1\cap E_2\cap E_3$ they agree with the full orbit.
+
+\begin{lemma}\label{lem:coincide}
+On $E_1\cap E_2\cap E_3$, for large $n$, for all $0\le t\le L_0$ and all $i$: $y^{(-i)}_t$ equals $y_t$ with coordinate $i$ removed, $(Ay_t)_i=G_{it}$, and $|G_{it}|>3M_0$.
+\end{lemma}
+
+\begin{proof}
+Induction on $t$. At $t=0$ both vectors are all ones. Suppose the first claim holds at some $t\le L_0$. Since $A_{ii}=0$, $(Ay_t)_i=\sum_{j\ne i}A_{ij}y_{t,j}=G_{it}$. Each deleted vector has at most $r(y_t)\le2n^{b_0}$ negative entries by Corollary~\ref{cor:coarse}(1), so every $i$ is admissible in $N_t(1)$, and $N_t(1)\le n^{-\gamma}<1$ gives $|G_{it}|>3M_0$ for all $i$. For $j\ne i$,
+\[
+ \big(A^{(-i)}y^{(-i)}_t\big)_j=(Ay_t)_j-A_{ji}y_{t,i},
+\]
+and $|(Ay_t)_j|=|G_{jt}|>3M_0>M\ge|A_{ji}|$, so this field has the sign of $(Ay_t)_j$, which is $y_{t+1,j}$. This proves the first claim at $t+1$ when $t+1\le L_0$.
+\end{proof}
+
+\begin{proposition}\label{prop:contract}
+On $E_1\cap E_2\cap E_3$, for large $n$, for every $0\le t\le L_0$, every diagonal $D$ with $\|D\|_\infty\le M_0$, every tie rule and every $x$ with $d(x,y_t)\le n^b$,
+\begin{equation}\label{eq:contract}
+ d\big(T_Dx,\,y_{t+1}\big)\le n^{-\gamma}\,d(x,y_t),
+\end{equation}
+and likewise $d(T_Dx,-y_{t+1})\le n^{-\gamma}d(x,-y_t)$ when $d(x,-y_t)\le n^b$.
+\end{proposition}
+
+\begin{proof}
+Let $d=d(x,y_t)$. If $d=0$, then $|((A+D)y_t)_i-(Ay_t)_i|\le M_0<|G_{it}|=|(Ay_t)_i|$ by Lemma~\ref{lem:coincide}, so $T_Dy_t=y_{t+1}$. If $d\ge1$, then
+\[
+ \big|((A+D)x)_i-(Ay_t)_i\big|\le|(A(x-y_t))_i|+|D_{ii}|\le2Md+M_0\le3M_0d .
+\]
+At every $i$ with $|G_{it}|>3M_0d$ the field $((A+D)x)_i$ is therefore nonzero and has the sign of $(Ay_t)_i$, which is $y_{t+1,i}$. By Lemma~\ref{lem:coincide} all $i$ are admissible in $N_t(d)$, so $T_Dx$ and $y_{t+1}$ differ in at most $N_t(d)\le dn^{-\gamma}$ coordinates. The second claim follows by applying the first to $-x$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proofmain}
+
+Work on $E=E_1\cap E_2\cap E_3$, which has probability tending to one, and take $n$ large. The event $E$ does not depend on $D$, the tie rule or the start, so all statements below hold simultaneously for all of them.
+
+\emph{The planted orbit reaches a fixed point.} Let $\delta_t=d(y_{t+1},y_t)$. Then $\delta_0=r(y_1)\le2n^{b_0}\le n^b$. If $t\le L_0$ and $\delta_t\le n^b$, apply~\eqref{eq:contract} with $D=0$, reference time $t$ and $x=y_{t+1}$; since $T(y_{t+1})=y_{t+2}$, this gives $\delta_{t+1}\le n^{-\gamma}\delta_t$. Hence $\delta_t\le2n^{b_0-\gamma t}$ for $t\le L_0+1$. Let $t_1=\lfloor b_0/\gamma\rfloor+1\le L_0-1$. Then $2n^{b_0-\gamma t_1}<1$ for large $n$, so $\delta_{t_1}=0$. Put $y^\star=y_{t_1}$; then $y_t=y^\star$ for all $t\ge t_1$, and $r(y^\star)\le2n^{b_0}$.
+
+\emph{A ball around $y^\star$ is attracted.} Apply Proposition~\ref{prop:contract} at reference time $t=L_0-1\ge t_1$, where $y_{L_0-1}=y_{L_0}=y^\star$. For every allowed $D$ and tie rule and every $x$ with $d(x,y^\star)\le n^b$, $d(T_Dx,y^\star)\le n^{-\gamma}d(x,y^\star)$, and in particular $T_Dy^\star=y^\star$. Iterating, the distance is below $n^{b-\gamma s}$ after $s$ steps; it is an integer, so it vanishes for $s=\lfloor b/\gamma\rfloor+1$, and then stays zero. The same holds for $-y^\star$.
+
+\emph{Every $\eta$-correlated start.} Let $\one^{\mathsf T}x_0\ge\eta n$. By Corollary~\ref{cor:coarse}(2), $r(x_t)\le3n^{b_0}$ for $t=1+\nu_n$, so $d(x_t,y^\star)\le5n^{b_0}\le n^b$, and after $\lfloor b/\gamma\rfloor+1$ further steps the iterate equals $y^\star$, where it stays. The total number of steps is at most $2+\nu_n+b/\gamma$. Since $1-b_0<1$, this is at most $\log n/\log\log n$ for large $n$. If $\one^{\mathsf T}x_0\le-\eta n$ the same argument with the reflected statements gives $x_t=-y^\star$. The threshold $n_0$ in this step count is not of practical size: $\nu_n$ is defined only when $\log\log n>\log C_3$, and $C_3=784/(a\epsilon^2)>784$ when $a\le1$. At the sizes of Remark~\ref{rem:warm}, where $\log n/\log\log n<4$, up to nine updates were observed.
+
+\emph{Identification with the maximizer.} The event $E$ and the constants $\epsilon,a_0,b_0,b,\gamma,L_0,C_0$ do not depend on $\eta$; only $n_0$ does. Hence, for $n\ge\max(n_0(\eta),n_0(1/2))$, the conclusion also holds with $\eta=\frac12$ on the same event. Let $x$ be a maximizer of $x^{\mathsf T}Ax$ with $\one^{\mathsf T}x\ge0$. Since $x^{\mathsf T}Ax=(\one^{\mathsf T}x)^2-n+\sigma x^{\mathsf T}Wx$, comparison with $\one$ gives
+\[
+ (\one^{\mathsf T}x)^2\ge n^2-2n\sigma\|W\|\ge n^2\big(1-14/\sqrt{a\log n}\big),
+\]
+so $\one^{\mathsf T}x\ge n/2$ for large $n$. Flipping coordinate $i$ changes the objective by $-4x_i(Ax)_i$, so $x_i(Ax)_i\ge0$ for all $i$. With probability one no field $(Ax)_i=\sum_{j\ne i}A_{ij}x_j$, $x\in\{-1,1\}^n$, vanishes: these are finitely many nondegenerate Gaussian variables. Hence $T(x)=x$ for every tie rule. Apply the convergence statement with $D=0$ and $x_0=x$. The orbit of $x$ is constant, and it reaches $y^\star$, so $x=y^\star$. Maximizers exist, so $\pm y^\star$ is the unique pair of maximizers. Undoing the reduction of Section~\ref{sec:prelim}, $x^\star=Zy^\star$ and $x_t=\sgn(z^{\mathsf T}x_0)x^\star$.
+
+\emph{The leading eigenvector.} Let $v$ be a unit leading eigenvector of $A+D$, oriented so that $\one^{\mathsf T}v\ge0$. With $N=\sigma W+D-I$, the Rayleigh quotient gives
+\[
+ (\one^{\mathsf T}v)^2+\|N\|\ge v^{\mathsf T}(A+D)v\ge\frac{\one^{\mathsf T}(A+D)\one}{n}\ge n-\|N\| ,
+\]
+so $(\one^{\mathsf T}v)^2\ge n-2\|N\|\ge n(1-\kappa_n)$ with $\kappa_n=2(7/\sqrt{a\log n}+(M_0+1)/n)\to0$. Every coordinate with $v_i\le0$ contributes at least $1/n$ to $\|v-\one/\sqrt n\|^2=2-2\one^{\mathsf T}v/\sqrt n$. Hence any rounding of $v$ has at most $2n(1-\sqrt{1-\kappa_n})\le2n\kappa_n$ coordinates different from $1$, and $|\one^{\mathsf T}\sgn(v)|\ge n(1-4\kappa_n)\ge n/2$ for large $n$. \qed
+
+\section{Proof of Theorem~\ref{thm:errors}}
+
+Let $H_1=r(y_1)=\#\{i:h_i<0\}$. On $E$, \eqref{eq:contract} along the planted orbit gives $\delta_t\le n^{-\gamma t}\delta_0=n^{-\gamma t}H_1$, hence
+\begin{equation}\label{eq:HH1}
+ |H-H_1|\le d(y^\star,y_1)\le\sum_{t\ge1}\delta_t\le\frac{n^{-\gamma}}{1-n^{-\gamma}}\,H_1 .
+\end{equation}
+The row sums $s_i=\sum_{j\ne i}W_{ij}$ are jointly Gaussian with $\Var s_i=n-1$ and $\operatorname{Cov}(s_i,s_j)=1$ for $i\ne j$. They therefore have the law of $U+\sqrt{n-2}\,V_i$ with $U,V_1,\dots,V_n$ independent standard normals. Since $h_i<0$ if and only if $s_i<-u\sqrt m$, conditionally on $U$ the count $H_1$ is binomial with parameters $n$ and
+\[
+ p(U)=\Phi(-\tau(U)),\qquad \tau(U)=\frac{u\sqrt m+U}{\sqrt{n-2}} .
+\]
+For fixed $U$, $\tau(U)-u=O(u/n+|U|/\sqrt n)$. The hazard bound $\varphi(x)/\Phi(-x)\le x+1$ for $x\ge0$ gives $|\log p(U)-\log p|\le|\tau(U)-u|(\max(u,\tau(U))+1)\to0$, because $u=O(\sqrt{\log n})$. Thus $p(U)/p\to1$ for every fixed $U$.
+
+(1) If $np\to\infty$, Chebyshev's inequality gives $\Pb(|H_1-np(U)|>\delta np(U)\mid U)\le1/(\delta^2np(U))\to0$ for every $\delta>0$ and fixed $U$. Together with $p(U)/p\to1$ and bounded convergence, $H_1/(np)\to1$ in probability, and~\eqref{eq:HH1} transfers this to $H$.
+
+(2) If $np\to\lambda$, then $np(U)\to\lambda$ for fixed $U$, so the conditional law of $H_1$ tends to Poisson$(\lambda)$; bounded convergence gives the unconditional limit. Then $H_1$ is tight, so by~\eqref{eq:HH1} the integer $d(y^\star,y_1)$ is zero with high probability, $H=H_1$ with high probability, and $\Pb(x^\star=z)=\Pb(H=0)\to e^{-\lambda}$.
+
+(3) If $np\to0$, then $\E H_1=np\to0$, so $H_1=0$ and hence $H=0$ with high probability.
+
+Finally, Mills' ratio gives $\Phi(-u)\sim\varphi(u)/u$. For $u^2=2\log n-\log\log n+c+o(1)$ we have $e^{-u^2/2}=n^{-1}(\log n)^{1/2}e^{-c/2}(1+o(1))$ and $u\sim\sqrt{2\log n}$, so $np\to e^{-c/2}/(\sqrt{2\pi}\sqrt2)=e^{-c/2}/(2\sqrt\pi)$. \qed
+
+\section{Proof of Theorem~\ref{thm:oneupdate}}
+
+Choose $2/3<a_1<\min(a,1)$, then $b_1$ with $1-a_1<b_1<\min(2a_1-1,\frac12)$, and then $g$ with $(1+b_1)/2<g<a_1$. These intervals are nonempty because $a_1>2/3$. Let $S=\{i:h_i<0\}$, so $y_1=\one-2\cdot\one_S$.
+
+(i) Since $p\le e^{-u^2/2}=n^{-a_n}$ and $a_n>a_1$ for large $n$, $\E|S|\le n^{1-a_1}$, and $|S|\le n^{b_1}$ with high probability by Markov's inequality.
+
+(ii) As in Lemma~\ref{lem:counts}, since $g<1$ the density of $h_i\sim N(m,\sigma^2m)$ on the interval $[-n^g,n^g]$ is at most $(u/m)n^{-a_n}e^{O(n^{g-1}\log n)}$. Hence
+\[
+ \Pb\big(\min_i|h_i|\le n^g\big)\le n\cdot2n^g\cdot\frac um\,n^{-a_n}(1+o(1))=n^{g-a+o(1)}\to0 .
+\]
+
+(iii) For each $i$ let $S^{(-i)}=\{j\ne i:\sum_{l\notin\{i,j\}}A_{jl}<0\}$; it depends only on $A^{(-i)}$. On $E_1\cap\{\min_j|h_j|>n^g\}$, removing the single term $A_{ji}$, of size at most $M\le M_0<n^g$, does not change the sign of $h_j$, so $S^{(-i)}=S\setminus\{i\}$.
+
+(iv) Conditionally on $A^{(-i)}$, $\sum_{j\in S^{(-i)}}A_{ij}$ is Gaussian with mean $k_i=|S^{(-i)}|$ and variance $k_i\sigma^2$. By a Gaussian union bound, with high probability every $i$ with $k_i\le n^{b_1}$ satisfies
+\[
+ \Big|\sum_{j\in S^{(-i)}}A_{ij}\Big|\le n^{b_1}+\sigma\sqrt{6n^{b_1}\log n}=O\big(n^{(1+b_1)/2}\big)=o(n^g),
+\]
+using $\sigma=O(\sqrt{n/\log n})$.
+
+On the intersection of these events, $A_{ii}=0$ gives
+\[
+ (Ay_1)_i=h_i-2\sum_{j\in S\setminus\{i\}}A_{ij}=h_i-2\sum_{j\in S^{(-i)}}A_{ij},
+\]
+which has the sign of $h_i$ because $|h_i|>n^g$. Hence $T(y_1)=y_1$. By Section~\ref{sec:proofmain} the planted orbit is eventually constant equal to $y^\star$, so $y^\star=y_1$. In the original coordinates this reads $x^\star=\sgn(Az)$. \qed
+
+\section{Proof of Theorem~\ref{thm:second} and Corollary~\ref{cor:window}}\label{sec:second}
+
+We keep $z=\one$, so $h=A\one$, $S=\{i:h_i<0\}$, $k=|S|$, $y_1=\one-2\cdot\one_S$, and
+\[
+ (Ay_1)_i=h_i-2t_i,\qquad t_i=\sum_{j\in S\setminus\{i\}}A_{ij} .
+\]
+Thus $\Delta$ counts the $i$ at which $h_i$ and $h_i-2t_i$ have opposite signs; zero fields have probability zero. Put $k_0=np$ and $w=\sigma\sqrt{k_0}$. Since $a\in(0,1)$, $u\to\infty$, $k_0=n^{1-a+o(1)}\to\infty$ polynomially, and
+\begin{equation}\label{eq:small}
+ \frac{k_0}{w}=\frac{\sqrt{k_0}}{\sigma}=u\sqrt{\frac{np}{m}}=O\big(\sqrt{p\log n}\big)\to0,\qquad \frac{w}{\sigma^2}=\frac{k_0}{w}\to0,\qquad\frac{\sigma\sqrt{\log n}}{w}=\sqrt{\frac{\log n}{k_0}}\to0 .
+\end{equation}
+
+\emph{Step 1: a coupling.} Let $U,\zeta_1,\dots,\zeta_n$ be independent standard normals and $s_i=U+\sqrt{n-2}\,\zeta_i$; then $s$ has the law of the row-sum vector of $W$. For a vector $v\in\mathbb R^n$ put
+\[
+ L_{ij}(v)=\frac{v_i+v_j-\sum_lv_l/m}{n-2}\qquad(i\ne j).
+\]
+The row sums of a standard hollow $W_0$ have covariance $\Sigma=(n-2)I+\one\one^{\mathsf T}$, and $\operatorname{Cov}(W_{0,ij},s(W_0))=e_i+e_j$. By the Sherman--Morrison formula, $\Sigma^{-1}=(n-2)^{-1}(I-\one\one^{\mathsf T}/(2m))$, so $\E[W_{0,ij}\mid s(W_0)]=(e_i+e_j)^{\mathsf T}\Sigma^{-1}s(W_0)=L_{ij}(s(W_0))$. A direct computation gives $\sum_{j\ne i}L_{ij}(v)=v_i$.
+
+Given $U,\zeta$, the set $S$ (defined through $h=m\one+\sigma s$) and $k$ are determined. Let $\xi_1,\dots,\xi_n,V$ be standard normals independent of $(U,\zeta)$. For a hollow symmetric matrix $X$ let $R(X)_i=\sum_{j\in S\setminus\{i\}}X_{ij}$. For a standard $W_0$ the vector $R(W_0)$ has independent coordinates $N(0,k)$ for $i\notin S$, independent of those in $S$. For $i\ne i'$ in $S$ it has variances $k-1$ and covariances $1$, because the sums for $i\notin S$ use disjoint sets of edges between $S$ and its complement while the sums for $i\in S$ use the edges inside $S$. When $k\ge2$ the vector
+\[
+ \widetilde R_i=\sqrt k\,\xi_i\ (i\notin S),\qquad \widetilde R_i=\sqrt{k-2}\,\xi_i+V\ (i\in S)
+\]
+has the same covariance. Draw $W'$ from the conditional law of $W_0$ given $R(W_0)=\widetilde R$, the Gaussian regression construction; if $k<2$, draw $W'$ independently. Conditionally on $(U,\zeta)$, $W'$ then has the standard law, so $W'$ is independent of $(U,\zeta)$, and $R(W')=\widetilde R$ when $k\ge2$. Finally let $s'$ be the row sums of $W'$ and set
+\[
+ W=L(s)+W'-L(s').
+\]
+Here $W'-L(s')$ is independent of $s$ and has the law of $W_0-\E[W_0\mid s(W_0)]$, so $W$ has the law of $W_0$. Its row sums are $s+s'-s'=s$. Hence $A=J-I+\sigma W$ is a sample of the model, with $h=m\one+\sigma s$, and
+\begin{equation}\label{eq:t}
+ t_i=\big(k-\one\{i\in S\}\big)+\sigma\sum_{j\in S\setminus\{i\}}\big(L_{ij}(s)-L_{ij}(s')\big)+\sigma R(W')_i .
+\end{equation}
+
+\emph{Step 2: approximation.} Let $\widehat H_i=m+\sigma\sqrt m\,\zeta_i$. The pairs $(\widehat H_i,\xi_i)$ are independent and identically distributed, with $\widehat H_i\sim N(m,\sigma^2m)$ independent of $\xi_i\sim N(0,1)$. We claim
+\begin{equation}\label{eq:approx}
+ \omega_n:=\frac1w\max_i\Big(|h_i-\widehat H_i|+2|t_i-w\xi_i|\Big)\to0\quad\text{in probability.}
+\end{equation}
+By Gaussian union bounds, with high probability $|U|,|V|$, $\max_i|\zeta_i|$ and $\max_i|\xi_i|$ are at most $2\sqrt{\log n}$, $\max_i|s_i|$ and $\max_i|s'_i|$ are at most $2\sqrt{n\log n}$, and $|\sum_ls_l|$ and $|\sum_ls'_l|$ are at most $2n\sqrt{\log n}$; for the last two note that $\sum_ls_l=2\sum_{i<j}W_{ij}$ has variance $2nm$.
+
+We also claim $|k/k_0-1|\le(\log n)^{-2}$ with high probability. Conditionally on $U$ with $|U|\le2\sqrt{\log n}$, $k$ is binomial with parameters $n$ and $p(U)$, where, as in the proof of Theorem~\ref{thm:errors}, $|\tau(U)-u|=O(\sqrt{\log n/n})$ and so $p(U)/p=1+O(\log n/\sqrt n)$. Chebyshev's inequality then gives $\Pb(|k-np(U)|>np(U)(\log n)^{-2}/2\mid U)\le4(\log n)^4/(np(U))\to0$.
+
+On these events:
+\begin{enumerate}
+\item[(a)] $|h_i-\widehat H_i|=\sigma|U+(\sqrt{n-2}-\sqrt m)\zeta_i|\le3\sigma\sqrt{\log n}=o(w)$ by~\eqref{eq:small}.
+\item[(b)] $|L_{ij}(s)|,|L_{ij}(s')|\le5\sqrt{\log n/n}$, so the middle term of~\eqref{eq:t} is at most $10k\sigma\sqrt{\log n/n}\le10k/\sqrt a$, using $\sigma^2\le n/(a\log n)$ for large $n$. The first term is at most $k$. Both are $O(k_0)=o(w)$ by~\eqref{eq:small}.
+\item[(c)] For $i\notin S$, $|\sigma R(W')_i-w\xi_i|=\sigma|\sqrt k-\sqrt{k_0}|\,|\xi_i|\le\sigma\sqrt{k_0}(\log n)^{-2}\cdot2\sqrt{\log n}=O(w(\log n)^{-3/2})$, since $|\sqrt x-1|\le|x-1|$. For $i\in S$ there are two further errors, $\sigma(\sqrt k-\sqrt{k-2})|\xi_i|\le4\sigma\sqrt{\log n/k}$ and $\sigma|V|\le2\sigma\sqrt{\log n}$, and both are $o(w)$ by~\eqref{eq:small}.
+\end{enumerate}
+This proves~\eqref{eq:approx}. Choose a deterministic sequence $\delta_n\in(0,1]$ with $\delta_n\to0$ and $\Pb(\omega_n>\delta_n)\to0$. Such a sequence exists: pick $n_1<n_2<\cdots$ with $\Pb(\omega_n>1/\ell)<1/\ell$ for $n\ge n_\ell$, and set $\delta_n=1/\ell$ for $n_\ell\le n<n_{\ell+1}$.
+
+\emph{Step 3: the surrogate count.} Let $\chi_i$ be the indicator that $\widehat H_i$ and $\widehat H_i-2w\xi_i$ have opposite signs, $\widetilde\Delta=\sum_i\chi_i$, and $\beta_n=\Pb(\chi_i=1)$. Let $f$ be the density of $\widehat H_i$; then $f(0)=\varphi(u)/(\sigma\sqrt m)$ and
+\[
+ \frac{f(y)}{f(0)}=\exp\Big(\frac y{\sigma^2}-\frac{y^2}{2\sigma^2m}\Big).
+\]
+Given $\xi_i=x>0$, a crossing means $0<\widehat H_i<2wx$; given $x<0$, it means $2wx<\widehat H_i<0$. Hence
+\[
+ \frac{\beta_n}{2wf(0)}=\E\big[|\xi|\rho_n(\xi)\big],\qquad \rho_n(x)=\frac{1}{2w|x|}\int_{I(x)}\frac{f(y)}{f(0)}\,dy ,
+\]
+where $I(x)$ is the interval between $0$ and $2wx$. For fixed $x$, $\rho_n(x)\to1$ because $w/\sigma^2\to0$ and $w^2/(\sigma^2m)=k_0/m\to0$, and $\rho_n(x)\le e^{2w|x|/\sigma^2}\le e^{|x|}$ for large $n$. Dominated convergence gives $\beta_n\sim2wf(0)\E|\xi|=2\sqrt{2/\pi}\,wf(0)$, that is $n\beta_n\sim2\sqrt{2/\pi}\,n\varphi(u)\sqrt{k_0/m}=\lambda_n$. Restricting to $\xi>0$ or $\xi<0$ gives the two directions $\beta_n^\pm\sim\lambda_n/(2n)$ each: $\xi_i>0$ corresponds to a change from $+1$ to $-1$. Since the $\chi_i$ are independent, $\widetilde\Delta$ is binomial and $(\widetilde\Delta_+,\widetilde\Delta_-)$ is multinomial. If $\lambda_n\to\infty$ then $\widetilde\Delta/\lambda_n\to1$ in probability by Chebyshev's inequality. If $\lambda_n\to\lambda$ then $(\widetilde\Delta_+,\widetilde\Delta_-)$ converges to independent Poisson$(\lambda/2)$ variables.
+
+\emph{Step 4: comparison.} On $\{\omega_n\le\delta_n\}$ we have $|h_i-\widehat H_i|\le\delta_nw$ and $|(h_i-2t_i)-(\widehat H_i-2w\xi_i)|\le|h_i-\widehat H_i|+2|t_i-w\xi_i|\le\delta_nw$. So at any $i$ where the real crossing indicator differs from $\chi_i$, either $|\widehat H_i|\le\delta_nw$ or $|\widehat H_i-2w\xi_i|\le\delta_nw$. Let $C_n$ count such $i$. The variable $\widehat H_i-2w\xi_i$ is $N(m,\sigma^2m+4w^2)$; denote its density by $g$. Then
+\[
+ \log\frac{g(0)}{f(0)}\le\frac m{2\sigma^2}\cdot\frac{4w^2}{\sigma^2m+4w^2}\le\frac{2w^2}{\sigma^4}=\frac{2k_0u^2}{m}\to0,
+\]
+and $\sup_{|y|\le w}f(y)/f(0)$ and $\sup_{|y|\le w}g(y)/g(0)$ are at most $e^{w/\sigma^2}\to1$. Hence $\E C_n\le n\cdot2\delta_nw\cdot(\sup_{|y|\le w}f+\sup_{|y|\le w}g)\le5\delta_nnwf(0)=O(\delta_n\lambda_n)$. The real and surrogate counts, in total and in each direction, differ by at most $C_n$ on $\{\omega_n\le\delta_n\}$. If $\lambda_n$ is bounded, $\Pb(C_n\ge1)=O(\delta_n)\to0$, so the real counts equal the surrogate ones with high probability. If $\lambda_n\to\infty$, then $C_n/\lambda_n\to0$ in probability by Markov's inequality. This proves parts (1) and (2).
+
+\emph{Step 5: the maximizer.} Let $a>1/2$. On the event $E$ of Section~\ref{sec:proofmain} (whose constants we now fix for this $a$), \eqref{eq:contract} along the planted orbit gives $\delta_{t}\le n^{-\gamma(t-1)}\delta_1$ for $t\ge1$, with $\delta_1=\Delta$. Hence
+\[
+ d(y_2,x^\star)\le\sum_{t\ge2}\delta_t\le\frac{n^{-\gamma}}{1-n^{-\gamma}}\,\Delta,\qquad |d(y_1,x^\star)-\Delta|\le d(y_2,x^\star).
+\]
+If $\lambda_n$ is bounded then $\Delta$ is tight, so $d(y_2,x^\star)=0$ and $d(y_1,x^\star)=\Delta$ with high probability. If $\lambda_n\to\infty$ then $d(y_1,x^\star)/\Delta\to1$. This proves part (3).
+
+\begin{proof}[Proof of Corollary~\ref{cor:window}]
+By Mills' ratio, $\sqrt{np/m}\sim\sqrt{\varphi(u)/u}$, so
+\[
+ \lambda_n\sim2\sqrt{2/\pi}\,(2\pi)^{-3/4}\,n\,e^{-3u^2/4}u^{-1/2}=n^{1-3a/2+o(1)} .
+\] If $0<a<2/3$ then $\lambda_n\to\infty$, so $\Delta\ge1$ with high probability. Then $y_1$ is not a fixed point of $T$, and since every maximizer is a fixed point of $T$ (Section~\ref{sec:proofmain}), $y_1$ is not a maximizer; this part needs no lower bound on $a$. The case $a>2/3$ is Theorem~\ref{thm:oneupdate}. In the window, $a_n\to2/3$, $e^{-3u^2/4}=n^{-1}(\log n)^{1/4}e^{-3c/4}$ and $u^{-1/2}\sim(\frac43\log n)^{-1/4}$, so
+\[
+ \lambda_n\to2\sqrt{2/\pi}\,(2\pi)^{-3/4}(3/4)^{1/4}e^{-3c/4}=6^{1/4}\pi^{-5/4}e^{-3c/4}=\lambda .
+\]
+If $\Delta=0$ then $y_1$ is a fixed point of $T$ at distance at most $2n^{b_0}$ from $\one$, hence equal to $y^\star$ by the attraction step of Section~\ref{sec:proofmain}. If $\Delta\ge1$, then $y_1$ is not a maximizer. So $\Pb(y_1\text{ maximizes})=\Pb(\Delta=0)+o(1)\to e^{-\lambda}$ by Theorem~\ref{thm:second}(2).
+\end{proof}
+
+\section{Numerical checks}\label{sec:numerics}
+
+The programs are in \nolinkurl{code/} and their outputs in \nolinkurl{data/}; all runs use at most two threads. The finite-$n$ checks below are illustrations and are not used in the proofs.
+
+\begin{remark}[Constants]\label{rem:const}
+\nolinkurl{code/constants.py} (output \nolinkurl{data/constants.txt}) evaluates both sides of $2\sqrt{2/\pi}(2\pi)^{-3/4}(3/4)^{1/4}=6^{1/4}\pi^{-5/4}=0.374197146787297\ldots$ at 60 digits. It also tracks the two windows. For $c=0$, the ratio of $np$ to $e^{-c/2}/(2\sqrt\pi)$ in Theorem~\ref{thm:errors} is $1.0134$ at $n=10^6$ and $1.00035$ at $n=10^{2000}$. The ratio of $\lambda_n$ to $6^{1/4}\pi^{-5/4}e^{-3c/4}$ in Corollary~\ref{cor:window} is $0.987$ at $n=10^6$ and $1.00003$ at $n=10^{2000}$. The values for $c=\pm1$ and $c=3/2$ behave in the same way.
+\end{remark}
+
+\begin{remark}[Deterministic deletion steps]\label{rem:deletion}
+\nolinkurl{code/check_deletion.py} (output \nolinkurl{data/deletion_check.txt}) tests, on 90 random integer matrices of size $9$ with random diagonals bounded by $M$, the two deterministic implications behind Lemma~\ref{lem:coincide} and Proposition~\ref{prop:contract}. The first is the identity of deleted and full fields whenever all earlier fields exceed $M$ in absolute value (1746 cases). The second is the bound $d(T_Dx,y_{t+1})\le\#\{i:|(Ay_t)_i|\le(2d+1)M\}$ for all $2^9$ states $x$ at each of 450 reference times (230400 cases). All cases pass.
+\end{remark}
+
+\begin{remark}[Planted errors]\label{rem:fields}
+The command \nolinkurl{code/check_gaussian.py} \texttt{fields} (output \nolinkurl{data/critical_fields.csv}) samples $H_1$ exactly from the binomial mixture in the proof of Theorem~\ref{thm:errors}, with $u$ chosen so that $np=\lambda$, using $10^5$ samples per point. At $n=2^{20}$ it gives $\Pb(H_1=0)=0.6698$, $0.3666$ and $0.1356$ for $\lambda=0.4$, $1$ and $2$, with Wilson $95\%$ half-widths below $0.003$; the Poisson values are $0.6703$, $0.3679$ and $0.1353$. By~\eqref{eq:HH1}, $H=H_1$ with high probability in this regime.
+\end{remark}
+
+\begin{remark}[Second update]\label{rem:second}
+The coupling of Step~1 and the representation~\eqref{eq:t} give an $O(n)$ sampler of the exact joint law of the first two planted updates, since $t$ depends on $W'$ only through $s'$ and $R(W')$. It is implemented in \nolinkurl{code/second_update.py}. The mode \texttt{check} compares the sampler's covariances and regression with dense linear algebra for $n\in\{3,5,11,27\}$ and all $k$; the largest discrepancy is $3.6\cdot10^{-14}$ (\nolinkurl{data/second_regression_check.txt}). With $u$ chosen so that $\lambda_n=1$ and $10^4$ samples, the sampler gives $\Pb(\Delta=0)=0.6001$ and $0.5315$ at $n=32$ and $128$, against $0.6042$ and $0.5268$ from dense matrices (\nolinkurl{data/second_block.csv}, \nolinkurl{data/second_dense.csv}). With $3500$ samples (\nolinkurl{data/second_large.csv}), at $n=65536$ and $262144$ the mean of $\Delta$ is $0.980$ and $1.017$, the means of $(\Delta_+,\Delta_-)$ are $(0.474,0.506)$ and $(0.510,0.507)$, and $\Pb(\Delta=0)$ is $0.401$ $[0.384,0.417]$ and $0.379$ $[0.363,0.395]$, against $e^{-1}=0.368$. The approach to the Poisson limit is slow, as the logarithmic factors in~\eqref{eq:small} suggest.
+\end{remark}
+
+\begin{remark}[Finite matrices and optimality certificates]\label{rem:warm}
+\nolinkurl{code/warm_starts.py} samples $A$ with $n=2000$ (six matrices for each $a\in\{0.55,0.6,0.75,0.9,1.2\}$, \nolinkurl{data/warm_n2000.csv}) and $n=3000$ (eight matrices at $a=0.55$, \nolinkurl{data/warm_n3000_a055.csv}). For each matrix it runs nine starts: the rounded leading eigenvector of $A+D$ for $D=0$, $D=I$ and a Gaussian Wigner diagonal of variance $2\sigma^2$; five uniformly random starts with overlap exactly $0.1n$; and one start that flips the $0.45n$ coordinates with the smallest row sums. In all 38 matrices, every start with $D=0$ or $D=I$ reached $\pm y^\star$ within nine updates. For $x=y^\star$ the dual matrix $Q=\operatorname{diag}(x\circ Ax)-A$ satisfies $Qx=0$. If its smallest eigenvalue on $x^\perp$ is positive, then $y^{\mathsf T}Ay<x^{\mathsf T}Ax$ for every $y\ne\pm x$, which certifies that $x$ is the unique maximizing pair. This certificate holds in 5 of the 30 matrices with $n=2000$ (one at $a=0.9$, four at $a=1.2$); the vectors $y^\star$ are stored in the accompanying \nolinkurl{.npz} files and the matrices are regenerated from the recorded seeds. In the other matrices the certificate fails. Since tightness of the semidefinite relaxation at $y^\star$ is equivalent to $Q\succeq0$, the relaxation is not tight there. In those matrices $y^\star$ beats every one- and two-coordinate flip, and no run ended at a fixed point of larger objective.
+
+The Wigner diagonal behaves differently at these sizes: in 5 of the 30 matrices with $n=2000$ (all with $a\le0.75$) and 4 of the 8 with $n=3000$, the spectral start with this diagonal ended in a two-cycle or at an inferior fixed point. In 4 of these 9 cases $\min_iy^\star_i(Ay^\star)_i+D_{ii}<0$, so $y^\star$ is not even a fixed point of $T_D$.
+
+Here $\max_i|D_{ii}|$ is of order $2\sigma\sqrt{\log n}$, which is between $73$ and $105$ for these parameters, while the smallest stabilities $y^\star_i(Ay^\star)_i$ in these matrices are between $2.5$ and $30$. The proof of Theorem~\ref{thm:main} uses that all planted-orbit fields exceed $3M_0\ge3\max_i|D_{ii}|$ in absolute value (Lemma~\ref{lem:coincide}), and this holds only asymptotically: the expected number of violations is $n^{1/2-a+o(1)}$. More generally, the estimates are slow near $a=1/2$. The contraction factor is $n^{-\gamma}$ with $\gamma<a-1/2$, and the failure probability in Lemma~\ref{lem:counts} is of order $n^{1/2-a_0+\gamma}\log n$. Finite-$n$ deviations from Theorem~\ref{thm:main} should therefore be expected for $a$ close to $1/2$ at the sizes used here, and they occur even with $D=0$. In further runs with $n=2000$ and $60$ matrices for each $a\in\{0.55,0.75,1\}$ (\nolinkurl{code/planted_cycles.py}, output \nolinkurl{data/planted_cycles_n2000.csv}), the orbit from $z$ ended in a two-cycle in $2$ matrices at $a=0.55$ and in $1$ matrix at $a=0.75$, and the orbit of the rounded leading eigenvector of $A$ ended in a two-cycle in $3$ matrices at $a=0.55$; no orbit failed at $a=1$. In each of these four matrices $\min_i|h_i|<\max_{i\ne j}|A_{ij}|$, so the conclusion of Lemma~\ref{lem:coincide} fails already at $t=0$; this inequality holds in $60$, $28$ and $2$ of the $60$ matrices at $a=0.55$, $0.75$ and $1$. None of these failures occurred in the 38 matrices above.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{The boundary of warm-start convergence.} For fixed $a<1/2$, does some $\eta$-correlated start (or the rounded leading eigenvector) fail with high probability to reach $\pm x^\star$? Along $u^2=\log n+\log\log n+c$, does the probability that every $\eta$-correlated start reaches $\pm x^\star$ have a limit, and is it strictly between $0$ and $1$? The same questions for the rounded leading eigenvector alone are also open. The proof stops in Lemma~\ref{lem:counts}. The expected number of planted-orbit fields within $O(\sqrt n)$ of zero is $n^{1/2-a+o(1)}$, which diverges for $a<1/2$. Deleting a vertex can then change other signs, so the coincidence of Lemma~\ref{lem:coincide} fails, and the contraction factor $n^{-\gamma}$ in~\eqref{eq:contract} is no longer available. At $u^2=\log n+\log\log n+c$ the expected number of fields within $C\sqrt n$ of zero converges to $2Ce^{-c/2}/\sqrt{2\pi}$, so the number of such fields is tight but not zero, and the outcome depends on the joint law of a few weak sites and the edges between them.
+
+\item \emph{Uninformative starts.} For fixed $a>1/2$ and $x_0$ uniform on $\{-1,1\}^n$, independent of $A$, does $x_{t+1}=\sgn(Ax_t)$ reach $\pm x^\star$ with high probability? Theorem~\ref{thm:main} applies once $|z^{\mathsf T}x_t|\ge\eta n$, and $O(\log n/\log\log n)$ steps of linear power iteration followed by rounding reach that overlap, since the ratio of the two largest eigenvalues of $A$ is about $\sqrt n/(2\sigma)=\sqrt{a_n\log n/2}$. The proof stops at Lemma~\ref{lem:coarse}(1): from overlap $O(\sqrt n)$ the signal $\one^{\mathsf T}x=O(\sqrt n)$ in each coordinate is much smaller than the typical noise $\sigma|(Wx)_i|\asymp n/\sqrt{\log n}$, so Lemma~\ref{lem:coarse}(1) gives no bound. The growth phase lasts a number of steps that increases with $n$, and along it the iterates depend on $W$ in a way that the fixed-depth leave-one-out construction of Section~\ref{sec:loo} does not control.
+
+\item \emph{The number of updates.} Is the largest number of updates needed from an $\eta$-correlated start equal to $\log_2(\log n/\log\log n)+O_P(1)$ for fixed $a>1/2$? And is the number needed from the rounded leading eigenvector bounded in probability, with an explicit limit law depending on $a$? The bound $\log n/\log\log n$ comes from Lemma~\ref{lem:coarse}(2), which controls wrong outputs through $\|W\one_S\|^2\le\|W\|^2|S|$. That inequality discards the Gaussian tails of the individual entries of $W\one_S$ and gives only the geometric recursion $r\mapsto n^{b_0}+O(r/\log n)$. A quadratic recursion would require entrywise bounds uniform over all sets $S$ of a given size. From the spectral start, Theorem~\ref{thm:main} uses only that the rounding has $o(n)$ errors, not that it lies within $n^b$ of $y^\star$.
+
+\item \emph{Tightness of the semidefinite relaxation.} For $1/2<a<1$, is the relaxation $\max\{\langle A,X\rangle:X\succeq0,\ X_{ii}=1\}$ tight at $x^\star x^{\star\mathsf T}$ with probability tending to $0$, and what is the limiting probability of tightness when $np\to\lambda$? Tightness is equivalent to $\operatorname{diag}(x^\star\circ Ax^\star)-A\succeq0$, and the finite-$n$ data of Remark~\ref{rem:warm} show failures. The proof identifies $x^\star$ through the dynamics and single-flip optimality and produces no dual certificate. The negative directions of the dual matrix are expected to localize at the $O(np)$ sites of small stability, and the argument contains no spectral estimate for such localized directions. Write $Q=\operatorname{diag}(x^\star\circ Ax^\star)-A$ and $\varsigma_j=x^\star_j(Ax^\star)_j$. For the single-site test vector $v=e_i+\sum_{j\ne i}(A_{ij}/\varsigma_j)e_j$ one has $v^{\mathsf T}Qv=\varsigma_i-\sum_{j\ne i}A_{ij}^2/\varsigma_j-\sum_{j\ne k}A_{ij}A_{jk}A_{ki}/(\varsigma_j\varsigma_k)$, the last sum running over distinct $j,k\ne i$. Heuristically the middle sum is $(1+o(1))\sigma^2$ and the last sum is of smaller order, so $v^{\mathsf T}Qv<0$ whenever $\varsigma_i<(1-\epsilon)\sigma^2$, and for $1/2<a<1$ there are of order $np\to\infty$ such sites; this would settle the first question. The difficulty is the control of these sums given the dependence of $x^\star$ on $A$. For $a>1$ tightness follows from~\cite[Proposition~2.3]{Ban18}.
+
+\item \emph{Complex phases and $O(d)$ with explicit constants.} For Bandeira's Open Problem~10.1 as posed~\cite{BanNotes}, does the projected power method from the leading eigenvector converge to the phase maximum-likelihood estimate for all $\sigma^2\le(1-\epsilon)c^\ast n/\log n$, with an explicit and possibly sharp $c^\ast$? And what is the analogue of the exponent $1/2$? The corresponding question for $O(d)$ is open as well. The proof here uses discreteness twice. Hamming distances are integers, so the contraction~\eqref{eq:contract} ends in exact equality after finitely many steps; and only coordinates with fields close to zero can change. For unit-modulus vectors every coordinate moves at every step, so the counting of Section~\ref{sec:loo} must be replaced by $\ell_\infty$ contraction estimates as in~\cite{ZB18,Lin22}, which lose constants. For the semidefinite and Burer--Monteiro relaxations of phase synchronization an explicit sufficient condition, $n/\sigma^2\ge\max\{C,9\log n\}$, is known~\cite[Theorem~1.1]{Zha25}; it concerns the relaxations and not the power method.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs of Section~\ref{sec:numerics} and their outputs are in the directories \nolinkurl{code/} and \nolinkurl{data/} distributed with the source of this paper.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:main}--\ref{thm:second}, Corollary~\ref{cor:window}, their proofs and the programs \nolinkurl{second_update.py}, \nolinkurl{check_gaussian.py} and \nolinkurl{check_deletion.py} were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the programs \nolinkurl{constants.py}, \nolinkurl{warm_starts.py} and \nolinkurl{planted_cycles.py}. No proof assistant was used. The complex analogue of the question is Open Problem~10.1 of Bandeira~\cite{BanNotes}. The leave-one-out technique is due to Zhong and Boumal~\cite{ZB18}. The convergence of the generalized power method to the maximum-likelihood estimate for $\sigma\le c_0\sqrt{n/\log n}$ is due to Zhong and Boumal~\cite{ZB18} and Ling~\cite{Lin22}, and exact recovery for $a>1$ is due to Bandeira~\cite{Ban18} and to Abbe, Fan, Wang and Zhong~\cite{AFWZ20}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AFWZ20}
+E.~Abbe, J.~Fan, K.~Wang and Y.~Zhong,
+\emph{Entrywise eigenvector analysis of random matrices with low expected rank},
+Ann.\ Statist.\ \textbf{48} (2020), no.~3, 1452--1474. \url{https://doi.org/10.1214/19-AOS1854}; theorem numbers as in arXiv:1709.09565v2.
+
+\bibitem{Ban18}
+A.~S.~Bandeira,
+\emph{Random Laplacian matrices and convex relaxations},
+Found.\ Comput.\ Math.\ \textbf{18} (2018), no.~2, 345--379. \url{https://doi.org/10.1007/s10208-016-9341-9}; proposition numbers as in arXiv:1504.03987v2.
+
+\bibitem{BanNotes}
+A.~S.~Bandeira,
+\emph{Ten lectures and forty-two open problems in the mathematics of data science},
+lecture notes (MIT 18.S096, Fall 2015; NYU, Fall 2016), version of October 10, 2016. \url{https://people.math.ethz.ch/~abandeira/TenLecturesFortyTwoProblems.pdf}
+
+\bibitem{CC18}
+Y.~Chen and E.~J.~Cand\`es,
+\emph{The projected power method: an efficient algorithm for joint alignment from pairwise differences},
+Comm.\ Pure Appl.\ Math.\ \textbf{71} (2018), no.~8, 1648--1714. \url{https://doi.org/10.1002/cpa.21760}; theorem numbers as in arXiv:1609.05820v3.
+
+\bibitem{FC20}
+Y.~Fei and Y.~Chen,
+\emph{Achieving the Bayes error rate in synchronization and block models by SDP, robustly},
+IEEE Trans.\ Inform.\ Theory \textbf{66} (2020), no.~6, 3929--3953. \url{https://doi.org/10.1109/TIT.2020.2966438}; theorem numbers as in arXiv:1904.09635v1.
+
+\bibitem{GZ22}
+C.~Gao and A.~Y.~Zhang,
+\emph{Iterative algorithm for discrete structure recovery},
+Ann.\ Statist.\ \textbf{50} (2022), no.~2, 1066--1094. \url{https://doi.org/10.1214/21-AOS2140}; section and theorem numbers as in arXiv:1911.01018v2.
+
+\bibitem{GZ22b}
+C.~Gao and A.~Y.~Zhang,
+\emph{SDP achieves exact minimax optimality in phase synchronization},
+IEEE Trans.\ Inform.\ Theory \textbf{68} (2022), no.~8, 5374--5390. \url{https://doi.org/10.1109/TIT.2022.3167603}; section numbers as in arXiv:2101.02347v4.
+
+\bibitem{Lin22}
+S.~Ling,
+\emph{Improved performance guarantees for orthogonal group synchronization via generalized power method},
+SIAM J.\ Optim.\ \textbf{32} (2022), no.~2, 1018--1048. \url{https://doi.org/10.1137/20M1389571}; theorem numbers as in arXiv:2012.00470v3.
+
+\bibitem{MABB25}
+A.~D.~McRae, P.~Abdalla, A.~S.~Bandeira and N.~Boumal,
+\emph{Nonconvex landscapes for $\mathbb Z_2$ synchronization and graph clustering are benign near exact recovery thresholds},
+Inf.\ Inference \textbf{14} (2025), no.~2, iaaf012. \url{https://doi.org/10.1093/imaiai/iaaf012}; corollary numbers as in arXiv:2407.13407v1.
+
+\bibitem{Zha25}
+A.~Y.~Zhang,
+\emph{Tightness of SDP and Burer--Monteiro factorization for phase synchronization in high-noise regime},
+preprint, 2025, arXiv:2510.01522v1.
+
+\bibitem{ZB18}
+Y.~Zhong and N.~Boumal,
+\emph{Near-optimal bounds for phase synchronization},
+SIAM J.\ Optim.\ \textbf{28} (2018), no.~2, 989--1016. \url{https://doi.org/10.1137/17M1122025}; theorem numbers as in arXiv:1703.06605v1.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
